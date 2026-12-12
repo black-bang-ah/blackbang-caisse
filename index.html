@@ -5,18 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>blackbang-caisse - Caisse & Stock Pro</title>
 
+    <script>
+        (function() {
+            const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "";
+            if (!isLocal) {
+                const s = document.createElement('script');
+                s.src = "https://www.google.com/recaptcha/enterprise.js?render=6LfAdkMuAAAAANH8rfclV5DiSmCIvB7h2U-Z_2Iw";
+                s.async = true;
+                document.head.appendChild(s);
+            }
+        })();
+    </script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 
-    <!-- PWA Manifest -->
     <link rel="manifest" href="manifest.json">
 
-    <!-- Firebase SDK (Compat) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js"></script>
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; -webkit-tap-highlight-color: transparent; }
@@ -40,7 +51,6 @@
 
     <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden font-bold px-4 py-3 rounded-xl shadow-2xl text-xs"></div>
 
-    <!-- AUTH SCREEN -->
     <div id="auth-screen" class="w-full max-w-md mx-auto bg-slate-900 min-h-screen p-6 flex flex-col justify-center items-center space-y-6">
         <div class="w-full max-w-sm bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
             
@@ -66,7 +76,7 @@
                     <label class="text-xs text-slate-400 font-medium">Mot de passe</label>
                     <input type="password" id="login-pwd" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
                 </div>
-                <button onclick="handleLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
+                <button onclick="handleLogin(event)" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
                     Accéder à ma Caisse
                 </button>
             </div>
@@ -92,7 +102,7 @@
                     <label class="text-xs text-slate-400 font-medium">Logo de la Boutique (Image)</label>
                     <input type="file" id="reg-logo" accept="image/*" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-400 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 cursor-pointer">
                 </div>
-                <button onclick="handleRegister()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
+                <button onclick="handleRegister(event)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
                     Créer ma Boutique & Démarrer
                 </button>
             </div>
@@ -100,7 +110,6 @@
         </div>
     </div>
 
-    <!-- APP SCREEN -->
     <div id="app-screen" class="hidden w-full max-w-md mx-auto bg-slate-900 min-h-screen shadow-2xl flex flex-col justify-between relative pb-20">
         
         <header class="bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center sticky top-0 z-10">
@@ -108,9 +117,9 @@
                 <div id="header-logo-container" class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold overflow-hidden">
                     <img src="BLACK°BANG (1)-Photoroom.png" alt="Logo" class="w-full h-full object-cover">
                 </div>
-                <div>
+                <div class="flex items-center gap-2">
                     <h1 class="text-sm font-bold text-white tracking-wide" id="header-shop-name">MA BOUTIQUE</h1>
-                    <span class="text-[10px] text-emerald-400 font-medium">🟢 Firebase Cloud Active</span>
+                    <span id="fb-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)] transition-all duration-300"></span>
                 </div>
             </div>
             <button onclick="logout()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs" title="Changer de boutique">
@@ -220,6 +229,10 @@
                         <label class="text-[11px] text-slate-400 font-medium">Nom du Produit</label>
                         <input type="text" id="new-name" placeholder="ex: Gel moussant 473ml" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1">
                     </div>
+                    <div>
+                        <label class="text-[11px] text-slate-400 font-medium">Code-barres (optionnel)</label>
+                        <input type="text" id="new-barcode" placeholder="ex: 1234567890123" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono">
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="text-[11px] text-slate-400 font-medium">Prix (XOF)</label>
@@ -238,13 +251,15 @@
             </div>
         </div>
 
-        <div id="scanner-modal" class="hidden fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-50 p-4">
-            <div class="w-full max-w-sm bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <div id="scanner-modal" style="display: none;" class="fixed inset-0 bg-black/90 flex-col items-center justify-center z-50 p-4">
+            <div class="w-full max-w-sm bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3 relative">
                 <div class="flex justify-between items-center">
                     <h3 class="text-sm font-bold text-white">Scanner un article</h3>
-                    <button onclick="closeScanner()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button type="button" onclick="closeScanner()" class="relative z-[9999] text-slate-400 hover:text-white p-2">
+                        <i class="fa-solid fa-xmark text-lg pointer-events-none"></i>
+                    </button>
                 </div>
-                <div id="reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
+                <div id="reader" class="w-full rounded-xl overflow-hidden bg-black relative"></div>
             </div>
         </div>
 
@@ -278,51 +293,131 @@
     </div>
 
     <script>
-        // CONFIGURATION FIREBASE EXACTE
         const firebaseConfig = {
             apiKey: "AIzaSyCdBsTFLinVVbRUsSFQZPyA6lOrDiXOCJg",
             authDomain: "blackbang-caisse.firebaseapp.com",
             projectId: "blackbang-caisse",
-            storageBucket: "blackbang-caisse.firebasestorage.app",
+            storageBucket: "blackbang-caisse.appspot.com",
             messagingSenderId: "707218956174",
             appId: "1:707218956174:web:07383d178fcb8abf708edf",
             measurementId: "G-P3721TTVB0"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const dbFirestore = firebase.firestore();
+        const RECAPTCHA_ENTERPRISE_SITE_KEY = "6LfAdkMuAAAAANH8rfclV5DiSmCIvB7h2U-Z_2Iw";
+        const isLocalhost = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "";
+
+        if (isLocalhost) {
+            self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+        }
+
+        let dbFirestore = null;
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            dbFirestore = firebase.firestore();
+            dbFirestore.enablePersistence({ synchronizeTabs: true }).catch(err => {
+                console.warn("Persistance Firestore non activée :", err.code);
+            });
+
+            if (typeof firebase.appCheck === "function") {
+                const appCheck = firebase.appCheck();
+                appCheck.activate(
+                    new firebase.appCheck.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+                    true
+                );
+            } else {
+                console.warn("App Check non disponible.");
+            }
+        } catch (e) {
+            console.error("Erreur d'initialisation Firebase :", e);
+        }
 
         let db = { merchants: [], stocks: {}, tickets: {} };
         let currentShopId = localStorage.getItem('saas_logged_shop_id');
+        let currentShopHash = localStorage.getItem('saas_logged_shop_hash');
         let products = [];
         let cart = [];
         let qrScanner = null;
+        let scannerRunning = false;
 
-        async function loadCloudDB() {
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        // Vérifie si une chaîne ressemble à un hash SHA-256 (64 caractères hexadécimaux)
+        function looksLikeSha256(str) {
+            return typeof str === 'string' && /^[a-f0-9]{64}$/.test(str);
+        }
+
+        // Charge les données depuis Firestore. `forceServer` = true pour forcer la lecture serveur.
+        async function loadCloudDB(forceServer = false) {
+            if (!dbFirestore) {
+                notify("Firebase non initialisé.");
+                return false;
+            }
             try {
                 const docRef = dbFirestore.collection("blackbang").doc("database");
-                const doc = await docRef.get();
+                const opts = forceServer ? { source: 'server' } : {};
+                const doc = await docRef.get(opts);
                 if (doc.exists) {
                     db = doc.data();
+                    if (!db.merchants) db.merchants = [];
+                    if (!db.stocks) db.stocks = {};
+                    if (!db.tickets) db.tickets = {};
                     checkDailyReset();
-                    if (currentShopId) initStoreSession(currentShopId);
+                    setFbDot("emerald");
+                    return true;
                 } else {
                     await docRef.set({ merchants: [], stocks: {}, tickets: {} });
+                    setFbDot("emerald");
+                    return true;
                 }
             } catch (e) {
-                console.log("Erreur chargement Firebase", e);
+                console.error("Erreur chargement Firebase :", e);
+                setFbDot("rose");
+                // En cas d'échec serveur, tenter le cache
+                if (forceServer) {
+                    try {
+                        const docRef = dbFirestore.collection("blackbang").doc("database");
+                        const doc = await docRef.get();
+                        if (doc.exists) {
+                            db = doc.data();
+                            if (!db.merchants) db.merchants = [];
+                            if (!db.stocks) db.stocks = {};
+                            if (!db.tickets) db.tickets = {};
+                            checkDailyReset();
+                            return true;
+                        }
+                    } catch (e2) {
+                        console.error("Erreur fallback cache :", e2);
+                    }
+                }
+                return false;
             }
         }
 
         async function saveCloudDB() {
+            if (!dbFirestore) {
+                notify("Impossible de sauvegarder : Firebase non initialisé.");
+                return false;
+            }
             try {
                 await dbFirestore.collection("blackbang").doc("database").set(db);
+                setFbDot("emerald");
+                return true;
             } catch (e) {
-                console.log("Erreur de sauvegarde Firebase", e);
+                console.error("Erreur de sauvegarde Firebase :", e);
+                setFbDot("rose");
+                notify("Erreur de sauvegarde : " + (e.message || e.code));
+                return false;
             }
         }
-
-        loadCloudDB();
 
         function checkDailyReset() {
             const today = new Date().toLocaleDateString('fr-FR');
@@ -346,7 +441,18 @@
             toast.innerText = msg;
             toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 font-bold px-4 py-3 rounded-xl shadow-2xl text-xs ${isError ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        function setFbDot(status) {
+            const dot = document.getElementById('fb-dot');
+            if (!dot) return;
+            const styles = {
+                emerald: 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] transition-all duration-300',
+                amber:   'inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)] transition-all duration-300',
+                rose:    'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] transition-all duration-300'
+            };
+            dot.className = styles[status] || styles.amber;
         }
 
         function switchAuthTab(mode) {
@@ -363,23 +469,99 @@
             }
         }
 
-        async function handleLogin() {
+        // ================================================================
+        // CONNEXION (corrigée)
+        // ================================================================
+        async function handleLogin(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            if (!isLocalhost && typeof grecaptcha !== "undefined" && grecaptcha.enterprise) {
+                try {
+                    await new Promise((resolve) => {
+                        grecaptcha.enterprise.ready(async () => {
+                            try {
+                                await grecaptcha.enterprise.execute(RECAPTCHA_ENTERPRISE_SITE_KEY, { action: 'LOGIN' });
+                            } catch (err) {
+                                console.warn("reCAPTCHA Enterprise (login) :", err);
+                            }
+                            resolve();
+                        });
+                    });
+                } catch (err) {
+                    console.warn("reCAPTCHA indisponible :", err);
+                }
+            }
+
             const id = document.getElementById('login-id').value.trim().toLowerCase().replace(/\s+/g, '_');
             const pwd = document.getElementById('login-pwd').value;
             if (!id || !pwd) return notify("Veuillez remplir tous les champs.");
 
-            await loadCloudDB();
-            let found = db.merchants.find(m => m.id === id);
+            setFbDot("amber");
+            // Forcer la lecture serveur pour éviter les données en cache obsolètes
+            const loaded = await loadCloudDB(true);
+            if (!loaded) return notify("Impossible de contacter Firebase. Vérifiez votre connexion.");
 
+            let found = db.merchants.find(m => m.id === id);
             if (!found) return notify("Aucune boutique trouvée.");
-            if (found.password && found.password !== pwd) return notify("Mot de passe incorrect.");
             if (found.status === 'suspended') return notify("Ce compte a été suspendu.");
 
+            const hashedInput = await hashPassword(pwd);
+            let passwordMatch = false;
+            let needsMigration = false;
+
+            // Cas 1 : le mot de passe stocké est déjà un hash SHA-256
+            if (looksLikeSha256(found.password)) {
+                if (found.password === hashedInput) {
+                    passwordMatch = true;
+                }
+            } else {
+                // Cas 2 : ancien mot de passe en clair (avant le hachage)
+                if (found.password === pwd) {
+                    passwordMatch = true;
+                    needsMigration = true;
+                }
+            }
+
+            if (!passwordMatch) {
+                setFbDot("emerald");
+                return notify("Mot de passe incorrect.");
+            }
+
+            // Migration automatique vers le hash
+            if (needsMigration) {
+                found.password = hashedInput;
+                await saveCloudDB();
+                notify("Mot de passe migré vers le nouveau système.", false);
+            }
+
+            // Stocker l'identifiant ET le hash pour permettre une reconnexion sécurisée
             localStorage.setItem('saas_logged_shop_id', id);
+            localStorage.setItem('saas_logged_shop_hash', found.password);
+
             initStoreSession(id);
+            notify("Connexion réussie !", false);
         }
 
-        async function handleRegister() {
+        async function handleRegister(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            if (!isLocalhost && typeof grecaptcha !== "undefined" && grecaptcha.enterprise) {
+                try {
+                    await new Promise((resolve) => {
+                        grecaptcha.enterprise.ready(async () => {
+                            try {
+                                await grecaptcha.enterprise.execute(RECAPTCHA_ENTERPRISE_SITE_KEY, { action: 'REGISTER' });
+                            } catch (err) {
+                                console.warn("reCAPTCHA Enterprise (register) :", err);
+                            }
+                            resolve();
+                        });
+                    });
+                } catch (err) {
+                    console.warn("reCAPTCHA indisponible :", err);
+                }
+            }
+
             const id = document.getElementById('reg-id').value.trim().toLowerCase().replace(/\s+/g, '_');
             const name = document.getElementById('reg-name').value.trim();
             const owner = document.getElementById('reg-owner').value.trim();
@@ -388,33 +570,39 @@
 
             if (!id || !name || !owner || !password) return notify("Veuillez remplir tous les champs obligatoires.");
 
-            await loadCloudDB();
+            setFbDot("amber");
+            const loaded = await loadCloudDB(true);
+            if (!loaded) return notify("Impossible de contacter Firebase.");
+
             if (db.merchants.some(m => m.id === id)) return notify("Cet identifiant est déjà pris.");
 
             const today = new Date().toLocaleDateString('fr-FR');
+            const hashedPwd = await hashPassword(password);
 
             if (logoInput.files && logoInput.files[0]) {
                 const reader = new FileReader();
-                reader.onload = async function(e) {
-                    await saveMerchantAccount(id, name, owner, password, e.target.result, today);
+                reader.onload = async function(ev) {
+                    await saveMerchantAccount(id, name, owner, hashedPwd, ev.target.result, today);
                 };
                 reader.readAsDataURL(logoInput.files[0]);
             } else {
-                await saveMerchantAccount(id, name, owner, password, "BLACK°BANG (1)-Photoroom.png", today);
+                await saveMerchantAccount(id, name, owner, hashedPwd, "BLACK°BANG (1)-Photoroom.png", today);
             }
         }
 
-        async function saveMerchantAccount(id, name, owner, password, logo, today) {
+        async function saveMerchantAccount(id, name, owner, hashedPwd, logo, today) {
             db.merchants.push({ 
-                id, name, owner, password, logo, status: 'active', revenue: 0, salesCount: 0, 
+                id, name, owner, password: hashedPwd, logo, status: 'active', revenue: 0, salesCount: 0, 
                 history: { [today]: 0 } 
             });
             if (!db.stocks) db.stocks = {};
             db.stocks[id] = []; 
 
-            await saveCloudDB();
+            const ok = await saveCloudDB();
+            if (!ok) return;
 
             localStorage.setItem('saas_logged_shop_id', id);
+            localStorage.setItem('saas_logged_shop_hash', hashedPwd);
             notify("Boutique créée avec succès !", false);
             setTimeout(() => initStoreSession(id), 800);
         }
@@ -443,8 +631,13 @@
 
         function logout() {
             localStorage.removeItem('saas_logged_shop_id');
+            localStorage.removeItem('saas_logged_shop_hash');
+            currentShopId = null;
+            currentShopHash = null;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-id').value = '';
+            document.getElementById('login-pwd').value = '';
         }
 
         function switchTab(tab) {
@@ -478,12 +671,20 @@
             });
         }
 
-        function addToCart(id) {
-            const prod = products.find(p => p.id === id);
-            if (!prod || prod.stock <= 0) return alert("Stock épuisé !");
-            const existing = cart.find(i => i.id === id);
+        function addToCart(identifier) {
+            if (!identifier) return;
+            const search = String(identifier).trim().toLowerCase();
+            const prod = products.find(p =>
+                String(p.id).toLowerCase() === search ||
+                (p.barcode && String(p.barcode).toLowerCase() === search) ||
+                (p.name && p.name.toLowerCase() === search)
+            );
+            if (!prod) return notify("Article non trouvé : " + identifier);
+            if (prod.stock <= 0) return notify("Stock épuisé pour : " + prod.name);
+
+            const existing = cart.find(i => i.id === prod.id);
             if (existing) {
-                if (existing.qty + 1 > prod.stock) return alert("Stock insuffisant");
+                if (existing.qty + 1 > prod.stock) return notify("Stock insuffisant pour : " + prod.name);
                 existing.qty++;
                 existing.total = existing.qty * existing.price;
             } else {
@@ -545,7 +746,8 @@
             
             db.tickets[currentShopId].unshift({ ticketId, dateStr, clientName, clientContact, clientLieu, totalAmount, items: [...cart] });
 
-            await saveCloudDB();
+            const ok = await saveCloudDB();
+            if (!ok) return;
 
             document.getElementById('rec-shop-title').innerText = shop ? shop.name : "BOUTIQUE";
             const recLogoBox = document.getElementById('rec-logo-box');
@@ -586,6 +788,7 @@
                         <div class="flex-grow">
                             <h4 class="text-xs text-white">${p.brand} - ${p.name}</h4>
                             <span class="text-[10px] text-amber-500">${p.price.toLocaleString()} XOF</span>
+                            ${p.barcode ? `<span class="text-[9px] text-slate-500 font-mono block">${p.barcode}</span>` : ''}
                         </div>
                         <div class="flex items-center gap-2">
                             <input type="number" min="0" value="${p.stock}" onchange="updateStock('${p.id}', this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-amber-400 font-bold font-mono">
@@ -606,9 +809,11 @@
                 p.stock = newStock;
                 if (!db.stocks) db.stocks = {};
                 db.stocks[currentShopId] = products;
-                await saveCloudDB();
-                renderStock();
-                renderProducts();
+                const ok = await saveCloudDB();
+                if (ok) {
+                    renderStock();
+                    renderProducts();
+                }
             }
         }
 
@@ -617,16 +822,19 @@
                 products = products.filter(p => p.id !== id);
                 if (!db.stocks) db.stocks = {};
                 db.stocks[currentShopId] = products;
-                await saveCloudDB();
-                renderStock();
-                renderProducts();
-                notify("Article supprimé avec succès !");
+                const ok = await saveCloudDB();
+                if (ok) {
+                    renderStock();
+                    renderProducts();
+                    notify("Article supprimé avec succès !", false);
+                }
             }
         }
 
         function openAddProductModal() {
             document.getElementById('new-brand').value = '';
             document.getElementById('new-name').value = '';
+            document.getElementById('new-barcode').value = '';
             document.getElementById('new-price').value = '';
             document.getElementById('new-stock').value = '';
             document.getElementById('add-product-modal').classList.remove('hidden');
@@ -639,6 +847,7 @@
         async function saveNewProduct() {
             const brand = document.getElementById('new-brand').value.trim();
             const name = document.getElementById('new-name').value.trim();
+            const barcode = document.getElementById('new-barcode').value.trim();
             let price = parseFloat(document.getElementById('new-price').value);
             let stock = parseInt(document.getElementById('new-stock').value, 10);
 
@@ -649,11 +858,12 @@
             if (stock < 0) stock = 0;
 
             const newId = Date.now().toString();
-            products.push({ id: newId, brand, name, price, stock });
+            products.push({ id: newId, brand, name, barcode: barcode || "", price, stock });
 
             if (!db.stocks) db.stocks = {};
             db.stocks[currentShopId] = products;
-            await saveCloudDB();
+            const ok = await saveCloudDB();
+            if (!ok) return;
 
             closeAddProductModal();
             renderStock();
@@ -670,16 +880,57 @@
         }
 
         function openScanner() {
-            document.getElementById('scanner-modal').classList.remove('hidden');
+            const modal = document.getElementById('scanner-modal');
+            modal.style.display = 'flex';
+
+            if (qrScanner) {
+                try { qrScanner.clear(); } catch (e) {}
+                qrScanner = null;
+            }
+
             qrScanner = new Html5Qrcode("reader");
-            qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, 
-                text => { closeScanner(); addToCart(text); }, err => {}
-            ).catch(e => alert("Caméra indisponible"));
+            scannerRunning = false;
+
+            qrScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                (text) => {
+                    closeScanner();
+                    addToCart(text);
+                },
+                () => {}
+            ).then(() => {
+                scannerRunning = true;
+            }).catch((e) => {
+                console.warn("Caméra indisponible :", e);
+                closeScanner();
+            });
         }
 
         function closeScanner() {
-            if (qrScanner) { qrScanner.stop().then(() => qrScanner.clear()).catch(() => {}); }
-            document.getElementById('scanner-modal').classList.add('hidden');
+            const modal = document.getElementById('scanner-modal');
+            if (modal) modal.style.display = 'none';
+
+            if (qrScanner) {
+                const scanner = qrScanner;
+                qrScanner = null;
+
+                if (scannerRunning) {
+                    scanner.stop().then(() => {
+                        try { scanner.clear(); } catch (e) {}
+                    }).catch(() => {
+                        try { scanner.clear(); } catch (e) {}
+                    });
+                } else {
+                    try { scanner.clear(); } catch (e) {}
+                }
+                scannerRunning = false;
+            }
+
+            setTimeout(() => {
+                const reader = document.getElementById('reader');
+                if (reader) reader.innerHTML = '';
+            }, 300);
         }
 
         function downloadPDFReceipt() {
@@ -689,6 +940,33 @@
         function closeReceipt() {
             document.getElementById('receipt-modal').classList.add('hidden');
         }
+
+        // ================================================================
+        // INITIALISATION
+        // ================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            setFbDot("amber");
+            const loaded = await loadCloudDB(true);
+            if (!loaded) {
+                setFbDot("rose");
+                return;
+            }
+
+            // Reconnexion sécurisée : vérifier que le hash stocké correspond bien à celui de Firebase
+            if (currentShopId && currentShopHash) {
+                const shop = db.merchants.find(m => m.id === currentShopId);
+                if (shop && shop.password === currentShopHash && shop.status !== 'suspended') {
+                    // Session valide → reconnexion automatique
+                    initStoreSession(currentShopId);
+                } else {
+                    // Session invalide → demander de se reconnecter
+                    localStorage.removeItem('saas_logged_shop_id');
+                    localStorage.removeItem('saas_logged_shop_hash');
+                    currentShopId = null;
+                    currentShopHash = null;
+                }
+            }
+        });
     </script>
 </body>
 </html>
