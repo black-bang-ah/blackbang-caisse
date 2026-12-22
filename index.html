@@ -10,28 +10,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-
-    <!-- PWA Manifest -->
     <link rel="manifest" href="manifest.json">
-
-    <!-- Firebase SDK (Compat) -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; -webkit-tap-highlight-color: transparent; }
         .mono { font-family: 'Space Mono', monospace; }
         ::-webkit-scrollbar { display: none; }
-
         @keyframes neonBlinkWhite {
-            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-                text-shadow: 0 0 4px rgba(255, 255, 255, 0.2), 0 0 11px rgba(255, 255, 255, 0.4), 0 0 19px rgba(255, 255, 255, 0.6), 0 0 40px rgba(255, 255, 255, 0.4);
-                color: #ffffff;
-            }
-            20%, 24%, 55% {
-                text-shadow: none;
-                color: #94a3b8;
-            }
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { text-shadow: 0 0 4px rgba(255, 255, 255, 0.2), 0 0 11px rgba(255, 255, 255, 0.4), 0 0 19px rgba(255, 255, 255, 0.6), 0 0 40px rgba(255, 255, 255, 0.4); color: #ffffff; }
+            20%, 24%, 55% { text-shadow: none; color: #94a3b8; }
         }
         .neon-blink { animation: neonBlinkWhite 3s infinite; }
     </style>
@@ -40,10 +28,8 @@
 
     <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden font-bold px-4 py-3 rounded-xl shadow-2xl text-xs"></div>
 
-    <!-- AUTH SCREEN -->
     <div id="auth-screen" class="w-full max-w-md mx-auto bg-slate-900 min-h-screen p-6 flex flex-col justify-center items-center space-y-6">
         <div class="w-full max-w-sm bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
-            
             <div class="text-center space-y-2">
                 <div class="w-20 h-20 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center overflow-hidden mx-auto shadow-lg">
                     <img src="BLACK°BANG (1)-Photoroom.png" alt="Logo Blackbang" class="w-full h-full object-cover" onerror="this.style.display='none'">
@@ -66,7 +52,7 @@
                     <label class="text-xs text-slate-400 font-medium">Mot de passe</label>
                     <input type="password" id="login-pwd" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-500">
                 </div>
-                <button onclick="handleLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
+                <button onclick="handleLogin(event)" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
                     Accéder à ma Caisse
                 </button>
             </div>
@@ -92,25 +78,22 @@
                     <label class="text-xs text-slate-400 font-medium">Logo de la Boutique (Image)</label>
                     <input type="file" id="reg-logo" accept="image/*" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-400 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 cursor-pointer">
                 </div>
-                <button onclick="handleRegister()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
+                <button onclick="handleRegister(event)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-xs shadow-lg transition active:scale-95">
                     Créer ma Boutique & Démarrer
                 </button>
             </div>
-
         </div>
     </div>
 
-    <!-- APP SCREEN -->
     <div id="app-screen" class="hidden w-full max-w-md mx-auto bg-slate-900 min-h-screen shadow-2xl flex flex-col justify-between relative pb-20">
-        
         <header class="bg-slate-950 p-4 border-b border-slate-800 flex justify-between items-center sticky top-0 z-10">
             <div class="flex items-center gap-3">
                 <div id="header-logo-container" class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold overflow-hidden">
                     <img src="BLACK°BANG (1)-Photoroom.png" alt="Logo" class="w-full h-full object-cover">
                 </div>
-                <div>
+                <div class="flex items-center gap-2">
                     <h1 class="text-sm font-bold text-white tracking-wide" id="header-shop-name">MA BOUTIQUE</h1>
-                    <span class="text-[10px] text-emerald-400 font-medium">🟢 Firebase Cloud Active</span>
+                    <span id="fb-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)] transition-all duration-300"></span>
                 </div>
             </div>
             <button onclick="logout()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs" title="Changer de boutique">
@@ -129,18 +112,34 @@
                         <span id="cart-badge" class="bg-amber-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-full flex items-center">0 art.</span>
                     </div>
                 </div>
-
                 <div class="space-y-3" id="products-container"></div>
-
                 <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-4 mt-6">
                     <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Panier & Client</h3>
                     <div id="cart-items" class="space-y-2 max-h-40 overflow-y-auto pr-1">
                         <p class="text-xs text-slate-500 text-center py-3">Panier vide</p>
                     </div>
 
-                    <div class="border-t border-slate-800 pt-3 flex justify-between items-center">
-                        <span class="text-xs text-slate-400">Total à payer</span>
-                        <span id="total-amount" class="text-lg font-bold text-amber-500">0 XOF</span>
+                    <div class="border-t border-slate-800 pt-3 space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-slate-400">Sous-total</span>
+                            <span id="subtotal-amount" class="text-sm font-bold text-white mono">0 XOF</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-slate-400">Réduction</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="discount-value" min="0" value="0" placeholder="0"
+                                    oninput="updateDiscountValue(this.value)"
+                                    class="w-20 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-center text-rose-400 font-bold focus:outline-none focus:border-amber-500 mono">
+                                <div class="flex bg-slate-900 border border-slate-800 rounded-lg overflow-hidden">
+                                    <button onclick="setDiscountType('percent')" id="btn-disc-percent" class="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 transition">%</button>
+                                    <button onclick="setDiscountType('amount')" id="btn-disc-amount" class="px-2.5 py-1.5 text-[10px] font-bold bg-amber-500 text-slate-950 transition">XOF</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-1.5 border-t border-slate-800/60">
+                            <span class="text-xs text-slate-400 font-semibold">Total à payer</span>
+                            <span id="total-amount" class="text-lg font-bold text-amber-500 mono">0 XOF</span>
+                        </div>
                     </div>
 
                     <div class="space-y-2.5 pt-1">
@@ -150,7 +149,6 @@
                             <input type="text" id="client-lieu" placeholder="Lieu livraison" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-500 text-white">
                         </div>
                     </div>
-
                     <button onclick="validateSale()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3.5 rounded-xl text-xs shadow-lg flex items-center justify-center gap-2">
                         <i class="fa-solid fa-circle-check text-base"></i> Valider & Générer le Reçu
                     </button>
@@ -184,7 +182,7 @@
                         </div>
                         <div class="bg-slate-900 p-3 rounded-xl">
                             <span class="text-[10px] text-slate-400">Statut Synchro</span>
-                            <p class="text-xs font-bold text-emerald-400 mt-2">Firebase Actif</p>
+                            <p class="text-xs font-bold text-emerald-400 mt-2">Actif</p>
                         </div>
                     </div>
                 </div>
@@ -212,23 +210,12 @@
                     <i class="fa-solid fa-circle-plus text-amber-500"></i> Ajouter un article
                 </h3>
                 <div class="space-y-3">
-                    <div>
-                        <label class="text-[11px] text-slate-400 font-medium">Marque</label>
-                        <input type="text" id="new-brand" placeholder="ex: CeraVe, Mixa..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1">
-                    </div>
-                    <div>
-                        <label class="text-[11px] text-slate-400 font-medium">Nom du Produit</label>
-                        <input type="text" id="new-name" placeholder="ex: Gel moussant 473ml" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1">
-                    </div>
+                    <div><label class="text-[11px] text-slate-400 font-medium">Marque</label><input type="text" id="new-brand" placeholder="ex: CeraVe, Mixa..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1"></div>
+                    <div><label class="text-[11px] text-slate-400 font-medium">Nom du Produit</label><input type="text" id="new-name" placeholder="ex: Gel moussant 473ml" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1"></div>
+                    <div><label class="text-[11px] text-slate-400 font-medium">Code-barres (optionnel)</label><input type="text" id="new-barcode" placeholder="ex: 1234567890123" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono"></div>
                     <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[11px] text-slate-400 font-medium">Prix (XOF)</label>
-                            <input type="number" min="0" id="new-price" placeholder="15000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-slate-400 font-medium">Stock Initial</label>
-                            <input type="number" min="0" id="new-stock" placeholder="10" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono">
-                        </div>
+                        <div><label class="text-[11px] text-slate-400 font-medium">Prix (XOF)</label><input type="number" min="0" id="new-price" placeholder="15000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono"></div>
+                        <div><label class="text-[11px] text-slate-400 font-medium">Stock Initial</label><input type="number" min="0" id="new-stock" placeholder="10" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mt-1 mono"></div>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-2">
@@ -238,13 +225,13 @@
             </div>
         </div>
 
-        <div id="scanner-modal" class="hidden fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-50 p-4">
-            <div class="w-full max-w-sm bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <div id="scanner-modal" style="display: none;" class="fixed inset-0 bg-black/90 flex-col items-center justify-center z-50 p-4">
+            <div class="w-full max-w-sm bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3 relative">
                 <div class="flex justify-between items-center">
                     <h3 class="text-sm font-bold text-white">Scanner un article</h3>
-                    <button onclick="closeScanner()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button type="button" onclick="closeScanner()" class="relative z-[9999] text-slate-400 hover:text-white p-2"><i class="fa-solid fa-xmark text-lg pointer-events-none"></i></button>
                 </div>
-                <div id="reader" class="w-full rounded-xl overflow-hidden bg-black"></div>
+                <div id="reader" class="w-full rounded-xl overflow-hidden bg-black relative"></div>
             </div>
         </div>
 
@@ -264,7 +251,15 @@
                     <p class="text-slate-400">--------------------------------</p>
                     <div id="rec-items-list" class="space-y-1"></div>
                     <p class="text-slate-400">--------------------------------</p>
-                    <div class="font-bold flex justify-between text-sm pt-1">
+                    <div class="flex justify-between text-[11px]">
+                        <span>Sous-total :</span>
+                        <span id="rec-subtotal" class="mono"></span>
+                    </div>
+                    <div id="rec-discount-row" class="flex justify-between text-[11px] text-rose-600" style="display: none;">
+                        <span>Réduction (<span id="rec-discount-label"></span>) :</span>
+                        <span id="rec-discount" class="mono"></span>
+                    </div>
+                    <div class="font-bold flex justify-between text-sm pt-1 border-t border-slate-300 mt-1">
                         <span>TOTAL :</span>
                         <span id="rec-total"></span>
                     </div>
@@ -278,76 +273,72 @@
     </div>
 
     <script>
-        // CONFIGURATION FIREBASE EXACTE
-        const firebaseConfig = {
-            apiKey: "AIzaSyCdBsTFLinVVbRUsSFQZPyA6lOrDiXOCJg",
-            authDomain: "blackbang-caisse.firebaseapp.com",
-            projectId: "blackbang-caisse",
-            storageBucket: "blackbang-caisse.firebasestorage.app",
-            messagingSenderId: "707218956174",
-            appId: "1:707218956174:web:07383d178fcb8abf708edf",
-            measurementId: "G-P3721TTVB0"
-        };
+        const SUPABASE_URL = "https://emjjtqeydhwpgpltfgny.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_tD3PFgLqy1FQflNGsh5Rrw_EhUEJgey";
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        firebase.initializeApp(firebaseConfig);
-        const dbFirestore = firebase.firestore();
-
-        let db = { merchants: [], stocks: {}, tickets: {} };
+        let db = { merchants: [], stocks: {}, tickets: {}, lastResetDate: "" };
         let currentShopId = localStorage.getItem('saas_logged_shop_id');
         let products = [];
         let cart = [];
+        let discount = { type: 'amount', value: 0 };
         let qrScanner = null;
-
-        async function loadCloudDB() {
-            try {
-                const docRef = dbFirestore.collection("blackbang").doc("database");
-                const doc = await docRef.get();
-                if (doc.exists) {
-                    db = doc.data();
-                    checkDailyReset();
-                    if (currentShopId) initStoreSession(currentShopId);
-                } else {
-                    await docRef.set({ merchants: [], stocks: {}, tickets: {} });
-                }
-            } catch (e) {
-                console.log("Erreur chargement Firebase", e);
-            }
-        }
-
-        async function saveCloudDB() {
-            try {
-                await dbFirestore.collection("blackbang").doc("database").set(db);
-            } catch (e) {
-                console.log("Erreur de sauvegarde Firebase", e);
-            }
-        }
-
-        loadCloudDB();
-
-        function checkDailyReset() {
-            const today = new Date().toLocaleDateString('fr-FR');
-            const lastDate = localStorage.getItem('saas_last_reset_date');
-            if (lastDate !== today) {
-                if (db.merchants) {
-                    db.merchants.forEach(m => {
-                        m.revenue = 0;
-                        m.salesCount = 0;
-                        if (!m.history) m.history = {};
-                        m.history[today] = 0;
-                    });
-                    saveCloudDB();
-                }
-                localStorage.setItem('saas_last_reset_date', today);
-            }
-        }
+        let scannerRunning = false;
 
         function notify(msg, isError = true) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
             toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 font-bold px-4 py-3 rounded-xl shadow-2xl text-xs ${isError ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
+            setTimeout(() => toast.classList.add('hidden'), 4000);
         }
+
+        function setFbDot(status) {
+            const dot = document.getElementById('fb-dot');
+            if (!dot) return;
+            const styles = {
+                emerald: 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] transition-all duration-300',
+                amber:   'inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)] transition-all duration-300',
+                rose:    'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] transition-all duration-300'
+            };
+            dot.className = styles[status] || styles.amber;
+        }
+
+        async function loadCloudDB() {
+            setFbDot("amber");
+            const { data, error } = await supabaseClient.from('blackbang_database').select('data').eq('id', 1).single();
+            if (error) { console.error(error); setFbDot("rose"); notify("Erreur chargement : " + error.message); return false; }
+            db = data.data;
+            if (!db.merchants) db.merchants = [];
+            if (!db.stocks) db.stocks = {};
+            if (!db.tickets) db.tickets = {};
+            await checkDailyReset();
+            setFbDot("emerald");
+            return true;
+        }
+
+        async function checkDailyReset() {
+            const today = new Date().toLocaleDateString('fr-FR');
+            if (db.lastResetDate === today) return;
+            db.merchants.forEach(m => {
+                m.revenue = 0;
+                m.salesCount = 0;
+                if (!m.history) m.history = {};
+                if (m.history[today] === undefined) m.history[today] = 0;
+            });
+            db.lastResetDate = today;
+            await saveCloudDB();
+        }
+
+        async function saveCloudDB() {
+            const { error } = await supabaseClient.from('blackbang_database').update({ data: db }).eq('id', 1);
+            if (error) { console.error(error); setFbDot("rose"); notify("Erreur sauvegarde : " + error.message); return false; }
+            setFbDot("emerald");
+            return true;
+        }
+
+        function idToEmail(id) { return id + "@blackbang.local"; }
 
         function switchAuthTab(mode) {
             if (mode === 'login') {
@@ -363,88 +354,85 @@
             }
         }
 
-        async function handleLogin() {
+        async function handleLogin(e) {
+            if (e && e.preventDefault) e.preventDefault();
             const id = document.getElementById('login-id').value.trim().toLowerCase().replace(/\s+/g, '_');
             const pwd = document.getElementById('login-pwd').value;
             if (!id || !pwd) return notify("Veuillez remplir tous les champs.");
-
-            await loadCloudDB();
+            setFbDot("amber");
+            const { error } = await supabaseClient.auth.signInWithPassword({ email: idToEmail(id), password: pwd });
+            if (error) { setFbDot("emerald"); return notify("Identifiant ou mot de passe incorrect."); }
+            const loaded = await loadCloudDB();
+            if (!loaded) return;
             let found = db.merchants.find(m => m.id === id);
-
-            if (!found) return notify("Aucune boutique trouvée.");
-            if (found.password && found.password !== pwd) return notify("Mot de passe incorrect.");
-            if (found.status === 'suspended') return notify("Ce compte a été suspendu.");
-
+            if (!found) return notify("Boutique introuvable dans la base.");
+            if (found.status === 'suspended') { await supabaseClient.auth.signOut(); return notify("Ce compte a été suspendu."); }
             localStorage.setItem('saas_logged_shop_id', id);
             initStoreSession(id);
+            notify("Connexion réussie !", false);
         }
 
-        async function handleRegister() {
+        async function handleRegister(e) {
+            if (e && e.preventDefault) e.preventDefault();
             const id = document.getElementById('reg-id').value.trim().toLowerCase().replace(/\s+/g, '_');
             const name = document.getElementById('reg-name').value.trim();
             const owner = document.getElementById('reg-owner').value.trim();
             const password = document.getElementById('reg-pwd').value;
             const logoInput = document.getElementById('reg-logo');
-
             if (!id || !name || !owner || !password) return notify("Veuillez remplir tous les champs obligatoires.");
-
-            await loadCloudDB();
-            if (db.merchants.some(m => m.id === id)) return notify("Cet identifiant est déjà pris.");
-
+            if (password.length < 6) return notify("Mot de passe : 6 caractères minimum.");
+            setFbDot("amber");
+            const email = idToEmail(id);
             const today = new Date().toLocaleDateString('fr-FR');
-
-            if (logoInput.files && logoInput.files[0]) {
-                const reader = new FileReader();
-                reader.onload = async function(e) {
-                    await saveMerchantAccount(id, name, owner, password, e.target.result, today);
-                };
-                reader.readAsDataURL(logoInput.files[0]);
-            } else {
-                await saveMerchantAccount(id, name, owner, password, "BLACK°BANG (1)-Photoroom.png", today);
-            }
-        }
-
-        async function saveMerchantAccount(id, name, owner, password, logo, today) {
-            db.merchants.push({ 
-                id, name, owner, password, logo, status: 'active', revenue: 0, salesCount: 0, 
-                history: { [today]: 0 } 
-            });
-            if (!db.stocks) db.stocks = {};
-            db.stocks[id] = []; 
-
-            await saveCloudDB();
-
-            localStorage.setItem('saas_logged_shop_id', id);
-            notify("Boutique créée avec succès !", false);
-            setTimeout(() => initStoreSession(id), 800);
+            try {
+                const { data: { user }, error: authError } = await supabaseClient.auth.signUp({ email, password });
+                if (authError) {
+                    setFbDot("emerald");
+                    if (authError.message.includes("already registered")) return notify("Cet identifiant est déjà pris.");
+                    return notify("Erreur : " + authError.message);
+                }
+                let logoData = "BLACK°BANG (1)-Photoroom.png";
+                if (logoInput.files && logoInput.files[0]) {
+                    logoData = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => resolve(ev.target.result);
+                        reader.readAsDataURL(logoInput.files[0]);
+                    });
+                }
+                const newMerchant = { id, name, owner, uid: user.id, logo: logoData, status: 'active', revenue: 0, salesCount: 0, history: { [today]: 0 } };
+                const { data: row } = await supabaseClient.from('blackbang_database').select('data').eq('id', 1).single();
+                const newData = { ...row.data, merchants: [...(row.data.merchants || []), newMerchant], stocks: { ...(row.data.stocks || {}), [id]: [] } };
+                const { error: dbError } = await supabaseClient.from('blackbang_database').update({ data: newData }).eq('id', 1);
+                if (dbError) { setFbDot("emerald"); return notify("Erreur : " + dbError.message); }
+                localStorage.setItem('saas_logged_shop_id', id);
+                notify("Boutique créée avec succès !", false);
+                setTimeout(() => initStoreSession(id), 800);
+            } catch (error) { setFbDot("emerald"); return notify("Erreur : " + (error.message || error)); }
         }
 
         function initStoreSession(shopId) {
             currentShopId = shopId;
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-
             let shop = db.merchants.find(m => m.id === shopId);
             if (shop) {
                 document.getElementById('header-shop-name').innerText = shop.name;
                 const logoContainer = document.getElementById('header-logo-container');
-                if (shop.logo) {
-                    logoContainer.innerHTML = `<img src="${shop.logo}" alt="Logo" class="w-full h-full object-cover">`;
-                }
+                if (shop.logo) logoContainer.innerHTML = `<img src="${shop.logo}" alt="Logo" class="w-full h-full object-cover">`;
             }
-
             if (!db.stocks) db.stocks = {};
             products = db.stocks[shopId] || [];
-
-            renderProducts();
-            renderStock();
-            updateBilan();
+            renderProducts(); renderStock(); updateBilan();
         }
 
-        function logout() {
+        async function logout() {
+            await supabaseClient.auth.signOut();
             localStorage.removeItem('saas_logged_shop_id');
+            currentShopId = null;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-id').value = '';
+            document.getElementById('login-pwd').value = '';
         }
 
         function switchTab(tab) {
@@ -460,42 +448,82 @@
         function renderProducts() {
             const container = document.getElementById('products-container');
             container.innerHTML = '';
-            if (products.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aucun article disponible. Ajoutez des produits via le stock.</p>`;
-                return;
-            }
+            if (products.length === 0) { container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aucun article disponible. Ajoutez des produits via le stock.</p>`; return; }
             products.forEach(p => {
-                container.innerHTML += `
-                    <div onclick="addToCart('${p.id}')" class="bg-slate-950 hover:bg-slate-800 p-3 rounded-2xl border border-slate-800 cursor-pointer flex justify-between items-center active:scale-95 transition-transform">
-                        <div>
-                            <span class="text-[9px] text-slate-500 font-mono">${p.brand}</span>
-                            <h4 class="text-xs font-semibold text-white">${p.name}</h4>
-                            <span class="text-xs font-bold text-amber-400 font-mono">${p.price.toLocaleString()} XOF</span>
-                        </div>
-                        <span class="text-xs ${p.stock <= 3 ? 'text-rose-400 font-bold' : 'text-slate-400'} bg-slate-900 px-2.5 py-1 rounded-xl">Stock: ${p.stock}</span>
-                    </div>
-                `;
+                container.innerHTML += `<div onclick="addToCart('${p.id}')" class="bg-slate-950 hover:bg-slate-800 p-3 rounded-2xl border border-slate-800 cursor-pointer flex justify-between items-center active:scale-95 transition-transform"><div><span class="text-[9px] text-slate-500 font-mono">${p.brand}</span><h4 class="text-xs font-semibold text-white">${p.name}</h4><span class="text-xs font-bold text-amber-400 font-mono">${p.price.toLocaleString()} XOF</span></div><span class="text-xs ${p.stock <= 3 ? 'text-rose-400 font-bold' : 'text-slate-400'} bg-slate-900 px-2.5 py-1 rounded-xl">Stock: ${p.stock}</span></div>`;
             });
         }
 
-        function addToCart(id) {
-            const prod = products.find(p => p.id === id);
-            if (!prod || prod.stock <= 0) return alert("Stock épuisé !");
-            const existing = cart.find(i => i.id === id);
+        function addToCart(identifier) {
+            if (!identifier) return;
+            const search = String(identifier).trim().toLowerCase();
+            const prod = products.find(p => String(p.id).toLowerCase() === search || (p.barcode && String(p.barcode).toLowerCase() === search) || (p.name && p.name.toLowerCase() === search));
+            if (!prod) return notify("Article non trouvé : " + identifier);
+            if (prod.stock <= 0) return notify("Stock épuisé pour : " + prod.name);
+            const existing = cart.find(i => i.id === prod.id);
             if (existing) {
-                if (existing.qty + 1 > prod.stock) return alert("Stock insuffisant");
-                existing.qty++;
-                existing.total = existing.qty * existing.price;
+                if (existing.qty + 1 > prod.stock) return notify("Stock insuffisant pour : " + prod.name);
+                existing.qty++; existing.total = existing.qty * existing.price;
             } else {
                 cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1, total: prod.price });
             }
             updateCart();
         }
 
+        // ================================================================
+        // CALCUL DE RÉDUCTION
+        // ================================================================
+        function getCartSubtotal() {
+            return cart.reduce((sum, i) => sum + i.total, 0);
+        }
+
+        function getDiscountAmount() {
+            const subtotal = getCartSubtotal();
+            if (discount.value <= 0) return 0;
+            if (discount.type === 'percent') {
+                return Math.round(subtotal * discount.value / 100);
+            }
+            return Math.min(discount.value, subtotal);
+        }
+
+        function getFinalTotal() {
+            return Math.max(0, getCartSubtotal() - getDiscountAmount());
+        }
+
+        function setDiscountType(type) {
+            discount.type = type;
+            document.getElementById('btn-disc-percent').className =
+                type === 'percent'
+                    ? 'px-2.5 py-1.5 text-[10px] font-bold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1.5 text-[10px] font-bold text-slate-400 transition';
+            document.getElementById('btn-disc-amount').className =
+                type === 'amount'
+                    ? 'px-2.5 py-1.5 text-[10px] font-bold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1.5 text-[10px] font-bold text-slate-400 transition';
+
+            const input = document.getElementById('discount-value');
+            let v = parseFloat(input.value) || 0;
+            if (type === 'percent' && v > 100) { input.value = 100; v = 100; }
+            discount.value = v;
+            updateCart();
+        }
+
+        function updateDiscountValue(val) {
+            let v = parseFloat(val);
+            if (isNaN(v) || v < 0) v = 0;
+            if (discount.type === 'percent' && v > 100) v = 100;
+            discount.value = v;
+            updateCart();
+        }
+
         function updateCart() {
             const container = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('subtotal-amount');
             const totalEl = document.getElementById('total-amount');
-            const total = cart.reduce((sum, i) => sum + i.total, 0);
+            const subtotal = getCartSubtotal();
+            const total = getFinalTotal();
+
+            subtotalEl.innerText = `${subtotal.toLocaleString()} XOF`;
             totalEl.innerText = `${total.toLocaleString()} XOF`;
             document.getElementById('cart-badge').innerText = `${cart.reduce((s, i) => s + i.qty, 0)} art.`;
 
@@ -519,34 +547,53 @@
             const clientName = document.getElementById('client-name').value.trim() || "Client";
             const clientContact = document.getElementById('client-contact').value.trim() || "N/A";
             const clientLieu = document.getElementById('client-lieu').value.trim() || "Magasin";
-            const totalAmount = cart.reduce((sum, i) => sum + i.total, 0);
 
-            cart.forEach(item => {
+            const subtotal = getCartSubtotal();
+            const discountAmount = getDiscountAmount();
+            const totalAmount = getFinalTotal();
+
+            const today = new Date().toLocaleDateString('fr-FR');
+            const ticketId = Math.floor(100000 + Math.random() * 900000);
+            const dateStr = today + ' ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+            const cartSnapshot = cart.map(i => ({...i}));
+
+            cartSnapshot.forEach(item => {
                 const p = products.find(x => x.id === item.id);
                 if (p) p.stock = Math.max(0, p.stock - item.qty);
             });
 
-            if (!db.stocks) db.stocks = {};
-            db.stocks[currentShopId] = products;
+            const ticket = {
+                ticketId, dateStr, clientName, clientContact, clientLieu,
+                subtotal,
+                discountAmount,
+                discountType: discount.type,
+                discountValue: discount.value,
+                totalAmount,
+                items: cartSnapshot
+            };
 
-            const today = new Date().toLocaleDateString('fr-FR');
-            let shop = db.merchants.find(m => m.id === currentShopId);
-            if (shop) {
-                shop.revenue = (shop.revenue || 0) + totalAmount;
-                shop.salesCount = (shop.salesCount || 0) + 1;
-                if (!shop.history) shop.history = {};
-                shop.history[today] = (shop.history[today] || 0) + totalAmount;
+            const idx = db.merchants.findIndex(m => m.id === currentShopId);
+            if (idx >= 0) {
+                const m = db.merchants[idx];
+                db.merchants[idx] = {
+                    ...m,
+                    revenue: (m.revenue || 0) + totalAmount,
+                    salesCount: (m.salesCount || 0) + 1,
+                    history: { ...(m.history || {}), [today]: ((m.history || {})[today] || 0) + totalAmount }
+                };
             }
 
             if (!db.tickets) db.tickets = {};
-            if (!db.tickets[currentShopId]) db.tickets[currentShopId] = [];
-            const ticketId = Math.floor(100000 + Math.random() * 900000);
-            const dateStr = today + ' ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-            
-            db.tickets[currentShopId].unshift({ ticketId, dateStr, clientName, clientContact, clientLieu, totalAmount, items: [...cart] });
+            db.tickets[currentShopId] = [ticket, ...(db.tickets[currentShopId] || [])];
 
-            await saveCloudDB();
+            if (!db.stocks) db.stocks = {};
+            db.stocks[currentShopId] = products;
 
+            const ok = await saveCloudDB();
+            if (!ok) return;
+
+            const shop = db.merchants.find(m => m.id === currentShopId);
             document.getElementById('rec-shop-title').innerText = shop ? shop.name : "BOUTIQUE";
             const recLogoBox = document.getElementById('rec-logo-box');
             if (shop && shop.logo) {
@@ -554,47 +601,50 @@
             } else {
                 recLogoBox.innerHTML = `<img src="BLACK°BANG (1)-Photoroom.png" alt="Logo" class="w-16 h-16 object-contain mx-auto mb-1">`;
             }
-
             document.getElementById('rec-date').innerText = dateStr;
             document.getElementById('rec-id').innerText = '#' + ticketId;
             document.getElementById('rec-client').innerText = clientName;
+
+            document.getElementById('rec-subtotal').innerText = `${subtotal.toLocaleString()} XOF`;
+
+            const recDiscountRow = document.getElementById('rec-discount-row');
+            if (discountAmount > 0) {
+                recDiscountRow.style.display = 'flex';
+                document.getElementById('rec-discount').innerText = `-${discountAmount.toLocaleString()} XOF`;
+                document.getElementById('rec-discount-label').innerText =
+                    discount.type === 'percent' ? `${discount.value}%` : 'fixe';
+            } else {
+                recDiscountRow.style.display = 'none';
+            }
+
             document.getElementById('rec-total').innerText = `${totalAmount.toLocaleString()} XOF`;
-            
+
             const recList = document.getElementById('rec-items-list');
             recList.innerHTML = '';
-            cart.forEach(i => {
+            cartSnapshot.forEach(i => {
                 recList.innerHTML += `<div class="flex justify-between text-[11px]"><span>${i.qty}x ${i.name}</span><span class="mono">${i.total} XOF</span></div>`;
             });
 
             document.getElementById('receipt-modal').classList.remove('hidden');
+
             cart = [];
+            discount = { type: 'amount', value: 0 };
+            document.getElementById('discount-value').value = 0;
+            document.getElementById('btn-disc-percent').className = 'px-2.5 py-1.5 text-[10px] font-bold text-slate-400 transition';
+            document.getElementById('btn-disc-amount').className = 'px-2.5 py-1.5 text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+
             updateCart();
             renderProducts();
             renderStock();
+            updateBilan();
         }
 
         function renderStock() {
             const list = document.getElementById('stock-list');
             list.innerHTML = '';
-            if (products.length === 0) {
-                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aucun produit en stock. Cliquez sur "Nouveau Produit" pour en ajouter.</p>`;
-                return;
-            }
+            if (products.length === 0) { list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Aucun produit en stock. Cliquez sur "Nouveau Produit" pour en ajouter.</p>`; return; }
             products.forEach(p => {
-                list.innerHTML += `
-                    <div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 gap-2">
-                        <div class="flex-grow">
-                            <h4 class="text-xs text-white">${p.brand} - ${p.name}</h4>
-                            <span class="text-[10px] text-amber-500">${p.price.toLocaleString()} XOF</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="number" min="0" value="${p.stock}" onchange="updateStock('${p.id}', this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-amber-400 font-bold font-mono">
-                            <button onclick="deleteProduct('${p.id}')" class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 flex items-center justify-center text-xs border border-rose-500/20 transition-all">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
+                list.innerHTML += `<div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 gap-2"><div class="flex-grow"><h4 class="text-xs text-white">${p.brand} - ${p.name}</h4><span class="text-[10px] text-amber-500">${p.price.toLocaleString()} XOF</span>${p.barcode ? `<span class="text-[9px] text-slate-500 font-mono block">${p.barcode}</span>` : ''}</div><div class="flex items-center gap-2"><input type="number" min="0" value="${p.stock}" onchange="updateStock('${p.id}', this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-center text-xs text-amber-400 font-bold font-mono"><button onclick="deleteProduct('${p.id}')" class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 flex items-center justify-center text-xs border border-rose-500/20 transition-all"><i class="fa-solid fa-trash"></i></button></div></div>`;
             });
         }
 
@@ -606,9 +656,8 @@
                 p.stock = newStock;
                 if (!db.stocks) db.stocks = {};
                 db.stocks[currentShopId] = products;
-                await saveCloudDB();
-                renderStock();
-                renderProducts();
+                const ok = await saveCloudDB();
+                if (ok) { renderStock(); renderProducts(); }
             }
         }
 
@@ -617,47 +666,38 @@
                 products = products.filter(p => p.id !== id);
                 if (!db.stocks) db.stocks = {};
                 db.stocks[currentShopId] = products;
-                await saveCloudDB();
-                renderStock();
-                renderProducts();
-                notify("Article supprimé avec succès !");
+                const ok = await saveCloudDB();
+                if (ok) { renderStock(); renderProducts(); notify("Article supprimé avec succès !", false); }
             }
         }
 
         function openAddProductModal() {
             document.getElementById('new-brand').value = '';
             document.getElementById('new-name').value = '';
+            document.getElementById('new-barcode').value = '';
             document.getElementById('new-price').value = '';
             document.getElementById('new-stock').value = '';
             document.getElementById('add-product-modal').classList.remove('hidden');
         }
 
-        function closeAddProductModal() {
-            document.getElementById('add-product-modal').classList.add('hidden');
-        }
+        function closeAddProductModal() { document.getElementById('add-product-modal').classList.add('hidden'); }
 
         async function saveNewProduct() {
             const brand = document.getElementById('new-brand').value.trim();
             const name = document.getElementById('new-name').value.trim();
+            const barcode = document.getElementById('new-barcode').value.trim();
             let price = parseFloat(document.getElementById('new-price').value);
             let stock = parseInt(document.getElementById('new-stock').value, 10);
-
-            if (!brand || !name || isNaN(price) || isNaN(stock)) {
-                return alert("Veuillez remplir correctement tous les champs.");
-            }
+            if (!brand || !name || isNaN(price) || isNaN(stock)) return alert("Veuillez remplir correctement tous les champs.");
             if (price < 0) price = 0;
             if (stock < 0) stock = 0;
-
             const newId = Date.now().toString();
-            products.push({ id: newId, brand, name, price, stock });
-
+            products.push({ id: newId, brand, name, barcode: barcode || "", price, stock });
             if (!db.stocks) db.stocks = {};
             db.stocks[currentShopId] = products;
-            await saveCloudDB();
-
-            closeAddProductModal();
-            renderStock();
-            renderProducts();
+            const ok = await saveCloudDB();
+            if (!ok) return;
+            closeAddProductModal(); renderStock(); renderProducts();
             notify("Nouveau produit ajouté avec succès !", false);
         }
 
@@ -670,25 +710,45 @@
         }
 
         function openScanner() {
-            document.getElementById('scanner-modal').classList.remove('hidden');
-            qrScanner = new Html5Qrcode("reader");
-            qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, 
-                text => { closeScanner(); addToCart(text); }, err => {}
-            ).catch(e => alert("Caméra indisponible"));
+            const modal = document.getElementById('scanner-modal');
+            modal.style.display = 'flex';
+            if (qrScanner) { try { qrScanner.clear(); } catch (e) {} qrScanner = null; }
+            qrScanner = new Html5Qrcode("reader"); scannerRunning = false;
+            qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (text) => { closeScanner(); addToCart(text); }, () => {}).then(() => { scannerRunning = true; }).catch((e) => { console.warn("Caméra indisponible :", e); closeScanner(); });
         }
 
         function closeScanner() {
-            if (qrScanner) { qrScanner.stop().then(() => qrScanner.clear()).catch(() => {}); }
-            document.getElementById('scanner-modal').classList.add('hidden');
+            const modal = document.getElementById('scanner-modal');
+            if (modal) modal.style.display = 'none';
+            if (qrScanner) {
+                const scanner = qrScanner; qrScanner = null;
+                if (scannerRunning) { scanner.stop().then(() => { try { scanner.clear(); } catch (e) {} }).catch(() => { try { scanner.clear(); } catch (e) {} }); }
+                else { try { scanner.clear(); } catch (e) {} }
+                scannerRunning = false;
+            }
+            setTimeout(() => { const reader = document.getElementById('reader'); if (reader) reader.innerHTML = ''; }, 300);
         }
 
-        function downloadPDFReceipt() {
-            html2pdf().from(document.getElementById('receipt-print')).save(`Recu_${currentShopId}.pdf`);
-        }
+        function downloadPDFReceipt() { html2pdf().from(document.getElementById('receipt-print')).save(`Recu_${currentShopId}.pdf`); }
+        function closeReceipt() { document.getElementById('receipt-modal').classList.add('hidden'); }
 
-        function closeReceipt() {
-            document.getElementById('receipt-modal').classList.add('hidden');
-        }
+        window.addEventListener('DOMContentLoaded', async () => {
+            setFbDot("amber");
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                const loaded = await loadCloudDB();
+                if (loaded) {
+                    const shop = db.merchants.find(m => m.uid === session.user.id);
+                    if (shop && shop.status !== 'suspended') {
+                        localStorage.setItem('saas_logged_shop_id', shop.id);
+                        initStoreSession(shop.id);
+                    } else {
+                        await supabaseClient.auth.signOut();
+                        localStorage.removeItem('saas_logged_shop_id');
+                    }
+                }
+            } else { setFbDot("emerald"); }
+        });
     </script>
 </body>
 </html>
