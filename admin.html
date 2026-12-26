@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>blackbang-caisse - Panneau Administrateur PC</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <!-- SDK Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; }
+        .mono { font-family: 'Space Mono', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col justify-between select-none">
+
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden font-bold px-4 py-3 rounded-xl shadow-2xl text-xs"></div>
+
+    <header class="bg-slate-950 border-b border-slate-800 px-6 py-4 flex justify-between items-center sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold overflow-hidden">
+                <img src="BLACK°BANG (1)-Photoroom.png" alt="Logo" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-white tracking-wide uppercase mono">blackbang-caisse <span class="text-amber-500 text-xs">| Admin PC</span></h1>
+                <span class="text-[10px] text-emerald-400 font-medium" id="admin-status-label">🟡 Démarrage...</span>
+            </div>
+        </div>
+        <button onclick="refreshData(true)" class="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 flex items-center gap-2 transition">
+            <i class="fa-solid fa-rotate"></i> Actualiser les données
+        </button>
+    </header>
+
+    <main class="flex-grow p-6 max-w-7xl mx-auto w-full space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-2">
+                <span class="text-xs text-slate-400 font-medium uppercase">Chiffre d'Affaires Global</span>
+                <h3 class="text-2xl font-bold text-emerald-400 mono" id="admin-total-rev">0 XOF</h3>
+            </div>
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-2">
+                <span class="text-xs text-slate-400 font-medium uppercase">Boutiques Actives</span>
+                <h3 class="text-2xl font-bold text-amber-400 mono" id="admin-shop-count">0</h3>
+            </div>
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-2">
+                <span class="text-xs text-slate-400 font-medium uppercase">Total Tickets Encaissés</span>
+                <h3 class="text-2xl font-bold text-white mono" id="admin-ticket-count">0</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h3 class="text-sm font-bold text-white">📈 Évolution du CA Global</h3>
+                <div class="h-64 relative">
+                    <canvas id="revChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h3 class="text-sm font-bold text-white">📊 Répartition du CA par Boutique</h3>
+                <div class="h-64 relative flex items-center justify-center">
+                    <canvas id="shopChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-950 rounded-2xl border border-slate-800 p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white">🏢 Gestion des Comptes Commerçants</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider">
+                        <tr>
+                            <th class="p-3 rounded-l-xl">Logo / ID</th>
+                            <th class="p-3">Nom de la Boutique</th>
+                            <th class="p-3">Responsable</th>
+                            <th class="p-3">CA du Jour</th>
+                            <th class="p-3">Statut</th>
+                            <th class="p-3 rounded-r-xl text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="merchants-table-body" class="divide-y divide-slate-800/60">
+                        <tr><td colspan="6" class="text-center py-6 text-slate-500">Chargement des données...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        blackbang-caisse Administration Cloud &copy; 2026
+    </footer>
+
+    <script>
+        // ================================================================
+        // CONFIGURATION SUPABASE
+        // ================================================================
+        const SUPABASE_URL = "https://emjjtqeydhwpgpltfgny.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_tD3PFgLqy1FQflNGsh5Rrw_EhUEJgey";
+
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const ADMIN_EMAIL = "attekidarell9@gmail.com";
+        const ADMIN_PWD   = "1234567Darell";
+
+        let db = { merchants: [], stocks: {}, tickets: {}, lastResetDate: "" };
+        let revChartInstance = null;
+        let shopChartInstance = null;
+        let realtimeChannel = null;
+
+        // ================================================================
+        // UTILITAIRES
+        // ================================================================
+        function notify(msg, isError = true) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 font-bold px-4 py-3 rounded-xl shadow-2xl text-xs ${isError ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function updateStatusLabel(text, color = "emerald") {
+            const el = document.getElementById('admin-status-label');
+            if (!el) return;
+            el.innerText = text;
+            const colors = {
+                emerald: "text-emerald-400",
+                amber:   "text-amber-400",
+                rose:    "text-rose-400"
+            };
+            el.className = `text-[10px] font-medium ${colors[color] || colors.emerald}`;
+        }
+
+        // ================================================================
+        // AUTHENTIFICATION ADMIN
+        // ================================================================
+        async function ensureAdminAuth(silent = false) {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session && session.user.email === ADMIN_EMAIL) return true;
+
+            try {
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                    email: ADMIN_EMAIL,
+                    password: ADMIN_PWD
+                });
+                if (error) throw error;
+                console.log("✅ Admin authentifié");
+                return true;
+            } catch (e) {
+                console.error("❌ Auth admin échouée :", e.message);
+                if (!silent) notify("Auth admin échouée : " + e.message);
+                return false;
+            }
+        }
+
+        // ================================================================
+        // TEMPS RÉEL AVEC SUPABASE REALTIME
+        // ================================================================
+        function refreshData(showToast = true) {
+            // Auth en arrière-plan (n'est pas bloquant pour la lecture)
+            ensureAdminAuth(true).catch(() => {});
+
+            if (realtimeChannel) {
+                supabaseClient.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+
+            updateStatusLabel("🟡 Connexion...", "amber");
+
+            // 1. Charge une première fois
+            supabaseClient.from('blackbang_database').select('data').eq('id', 1).single()
+                .then(({ data, error }) => {
+                    if (error) {
+                        console.error("Erreur chargement :", error);
+                        updateStatusLabel("🔴 Erreur : " + error.message, "rose");
+                        return;
+                    }
+                    db = data.data;
+                    if (!db.merchants) db.merchants = [];
+                    if (!db.stocks) db.stocks = {};
+                    if (!db.tickets) db.tickets = {};
+                    renderAdminDashboard();
+                    updateStatusLabel("🟢 Connecté", "emerald");
+                    if (showToast) notify("Données actualisées !", false);
+                });
+
+            // 2. S'abonne aux changements en temps réel
+            realtimeChannel = supabaseClient
+                .channel('blackbang-changes')
+                .on('postgres_changes', {
+                    event: '*',
+                    schema: 'public',
+                    table: 'blackbang_database'
+                }, payload => {
+                    if (payload.new && payload.new.data) {
+                        db = payload.new.data;
+                        renderAdminDashboard();
+                    }
+                })
+                .subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        console.log("✅ Temps réel actif");
+                        updateStatusLabel("🟢 Temps réel actif", "emerald");
+                    } else if (status === 'CHANNEL_ERROR') {
+                        console.error("❌ Erreur temps réel");
+                        updateStatusLabel("🔴 Erreur temps réel", "rose");
+                    }
+                });
+        }
+
+        // ================================================================
+        // RENDU DU TABLEAU DE BORD
+        // ================================================================
+        function renderAdminDashboard() {
+            const merchants = db.merchants || [];
+            let totalRev = merchants.reduce((sum, m) => sum + (m.revenue || 0), 0);
+            let totalTickets = 0;
+            if (db.tickets) {
+                Object.values(db.tickets).forEach(arr => totalTickets += arr.length);
+            }
+
+            document.getElementById('admin-total-rev').innerText = totalRev.toLocaleString() + " XOF";
+            document.getElementById('admin-shop-count').innerText = merchants.length;
+            document.getElementById('admin-ticket-count').innerText = totalTickets;
+
+            const tbody = document.getElementById('merchants-table-body');
+            tbody.innerHTML = '';
+            if (merchants.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">Aucune boutique enregistrée pour le moment.</td></tr>`;
+            } else {
+                merchants.forEach(m => {
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-900/50">
+                            <td class="p-3 flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 overflow-hidden flex items-center justify-center">
+                                    <img src="${m.logo || 'BLACK°BANG (1)-Photoroom.png'}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="mono text-amber-400 font-bold">${m.id}</span>
+                            </td>
+                            <td class="p-3 font-semibold text-white">${m.name}</td>
+                            <td class="p-3 text-slate-300">${m.owner}</td>
+                            <td class="p-3 font-bold text-emerald-400 mono">${(m.revenue || 0).toLocaleString()} XOF</td>
+                            <td class="p-3">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${m.status === 'suspended' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}">
+                                    ${m.status === 'suspended' ? 'Suspendu' : 'Actif'}
+                                </span>
+                            </td>
+                            <td class="p-3 text-right space-x-1">
+                                <button onclick="toggleSuspend('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold" title="Suspendre / Activer">
+                                    <i class="fa-solid fa-ban"></i>
+                                </button>
+                                <button onclick="deleteMerchant('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-semibold border border-rose-500/20" title="Supprimer le compte">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            renderCharts(merchants);
+        }
+
+        // ================================================================
+        // ACTIONS ADMIN
+        // ================================================================
+        async function toggleSuspend(id) {
+            if (!(await ensureAdminAuth())) return;
+            const merchants = db.merchants.map(m => m.id === id ? { ...m, status: m.status === 'suspended' ? 'active' : 'suspended' } : m);
+            const { error } = await supabaseClient
+                .from('blackbang_database')
+                .update({ data: { ...db, merchants } })
+                .eq('id', 1);
+            if (error) return notify("Erreur : " + error.message);
+            notify("Statut mis à jour.", false);
+        }
+
+        async function deleteMerchant(id) {
+            if (!confirm("Voulez-vous vraiment supprimer définitivement cette boutique et ses données ?")) return;
+            if (!(await ensureAdminAuth())) return;
+            const newData = {
+                ...db,
+                merchants: db.merchants.filter(m => m.id !== id),
+                stocks: Object.fromEntries(Object.entries(db.stocks || {}).filter(([k]) => k !== id)),
+                tickets: Object.fromEntries(Object.entries(db.tickets || {}).filter(([k]) => k !== id))
+            };
+            const { error } = await supabaseClient
+                .from('blackbang_database')
+                .update({ data: newData })
+                .eq('id', 1);
+            if (error) return notify("Erreur : " + error.message);
+            notify("Boutique supprimée.", false);
+        }
+
+        // ================================================================
+        // GRAPHIQUES
+        // ================================================================
+        function renderCharts(merchants) {
+            let dateMap = {};
+            merchants.forEach(m => {
+                if (m.history) {
+                    Object.keys(m.history).forEach(date => {
+                        dateMap[date] = (dateMap[date] || 0) + m.history[date];
+                    });
+                }
+            });
+
+            let dates = Object.keys(dateMap).sort();
+            let revenues = dates.map(d => dateMap[d]);
+
+            if (dates.length === 0) {
+                dates = [new Date().toLocaleDateString('fr-FR')];
+                revenues = [0];
+            }
+
+            const ctxRev = document.getElementById('revChart').getContext('2d');
+            if (revChartInstance) revChartInstance.destroy();
+            revChartInstance = new Chart(ctxRev, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'CA Global (XOF)',
+                        data: revenues,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            let shopNames = merchants.map(m => m.name);
+            let shopRevs = merchants.map(m => m.revenue || 0);
+
+            if (shopNames.length === 0) {
+                shopNames = ['Aucune boutique'];
+                shopRevs = [1];
+            }
+
+            const ctxShop = document.getElementById('shopChart').getContext('2d');
+            if (shopChartInstance) shopChartInstance.destroy();
+            shopChartInstance = new Chart(ctxShop, {
+                type: 'doughnut',
+                data: {
+                    labels: shopNames,
+                    datasets: [{
+                        data: shopRevs,
+                        backgroundColor: ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } } }
+                }
+            });
+        }
+
+        // ================================================================
+        // INITIALISATION
+        // ================================================================
+        refreshData(true);
+    </script>
+</body>
+</html>
